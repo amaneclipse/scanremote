@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScanRemote</string>
+    <string name="accessibility_service_label">ScanRemote</string>
+    <string name="accessibility_service_description">Moves the cursor, presses buttons and types text on your command from the phone remote. Screen content is never sent anywhere.</string>
+    <string name="scan_title">Point your phone camera at the code</string>
+    <string name="scan_lead">The remote opens in your browser. Nothing to install.</string>
+    <string name="laptop_line">From a laptop, open</string>
+    <string name="code_line">and enter the code</string>
+    <string name="no_network">No network. Connect this device to Wi-Fi or a cable.</string>
+    <string name="same_wifi">The phone must be on the same Wi-Fi.</string>
+    <string name="control_title">Turn on arrows and mouse</string>
+    <string name="control_lead">In the list that opens, choose ScanRemote and switch it on.</string>
+    <string name="control_button">Open settings</string>
+    <string name="control_manual">Open Accessibility here and turn on ScanRemote.</string>
+    <string name="control_missing">This device has no such settings page.</string>
+    <string name="control_ready">Arrows and mouse are on</string>
+    <string name="card_title">Show the code when the screen turns on</string>
+    <string name="card_lead">Allow ScanRemote to display over other apps.</string>
+    <string name="card_button">Allow</string>
+    <string name="phones_title">Connected phones</string>
+    <string name="phones_none">No phones yet.</string>
+    <string name="phone_name">Phone %1$s</string>
+    <string name="disconnect">Remove</string>
+    <string name="disconnect_all">Remove all</string>
+    <string name="check_button">Device check</string>
+    <string name="slides_loading">Opening the presentation…</string>
+    <string name="service_running">Remote is ready</string>
+    <string name="service_no_network">Waiting for a network</string>
+</resources>

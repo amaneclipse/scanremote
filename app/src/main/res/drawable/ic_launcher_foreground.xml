@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eye of a QR code that is also a D-pad with its OK button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#E9F1EE" android:strokeWidth="7" android:pathData="M47,33h14a14,14 0,0 1,14 14v14a14,14 0,0 1,-14 14h-14a14,14 0,0 1,-14 -14v-14a14,14 0,0 1,14 -14z" />
+    <path android:fillColor="#FF8E72" android:pathData="M54,54m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+</vector>

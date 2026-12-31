@@ -1,0 +1,38 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local machine settings
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Web page tooling
+node_modules/
+dist/
+
+# Secrets: never commit
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+google-services.json
+.env
+.env.*
+
+# Logs and dumps
+*.log
+*.hprof

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0E1A1C">
+<meta name="robots" content="noindex,nofollow">
+<title>ScanRemote</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="idle"><img src="icon.svg" alt=""><h1>ScanRemote</h1><p id="idleText"></p></main>
+<main id="tilt" hidden>
+  <p id="state"></p>
+  <button id="aim"></button>
+  <div id="keys"><button id="prev"></button><button id="next"></button></div>
+  <button id="click"></button>
+  <button id="close"></button>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

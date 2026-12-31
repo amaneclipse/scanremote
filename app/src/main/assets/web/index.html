@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0E1A1C">
+<meta name="robots" content="noindex">
+<title>ScanRemote</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19z"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7 6.8a7.5 7.5 0 1010 0"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zM16 6v12M20 6v12"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/></symbol>
+<symbol id="i-pad" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="4"/><path d="M4 15h16M12 15v5.5"/></symbol>
+<symbol id="i-dpad" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5.5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+<symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="3"/><path d="M12 16.5V20M8.5 20h7"/></symbol>
+<symbol id="i-point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M12 15.5V5M8 9l4-4 4 4M5 15v3.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V15"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<div id="app" data-tab="remote">
+  <header class="top">
+    <img src="icon.svg" alt="" class="mark">
+    <div class="who"><strong id="deviceName">ScanRemote</strong><span id="statusBadge"><i></i><span id="statusText"></span></span></div>
+    <button class="round power" id="btnPower" data-i18n-label="power"><svg><use href="#i-power"/></svg></button>
+  </header>
+
+  <div id="notice" class="notice hidden" role="status"></div>
+
+  <main>
+    <section id="viewRemote" class="view active">
+      <div class="dpad" id="dpad">
+        <button id="btnUp" data-key="DPAD_UP" data-dir="up" data-i18n-label="up"><svg><use href="#i-up"/></svg></button>
+        <button id="btnRight" data-key="DPAD_RIGHT" data-dir="right" data-i18n-label="right"><svg><use href="#i-up"/></svg></button>
+        <button id="btnDown" data-key="DPAD_DOWN" data-dir="down" data-i18n-label="down"><svg><use href="#i-up"/></svg></button>
+        <button id="btnLeft" data-key="DPAD_LEFT" data-dir="left" data-i18n-label="left"><svg><use href="#i-up"/></svg></button>
+        <button id="btnOk" class="ok" data-key="DPAD_CENTER">OK</button>
+      </div>
+      <div class="cluster">
+        <div class="pair">
+          <button class="key" data-key="BACK"><svg><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+          <button class="key" data-key="HOME"><svg><use href="#i-home"/></svg><span data-i18n="home"></span></button>
+        </div>
+        <div class="rocker">
+          <button data-key="VOLUME_DOWN" data-repeat data-i18n-label="quieter"><svg><use href="#i-minus"/></svg></button>
+          <span data-i18n="volume"></span>
+          <button data-key="VOLUME_UP" data-repeat data-i18n-label="louder"><svg><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="trio">
+          <button class="key" data-key="VOLUME_MUTE"><svg><use href="#i-mute"/></svg><span data-i18n="mute"></span></button>
+          <button class="key" data-key="PLAY_PAUSE"><svg><use href="#i-play"/></svg><span data-i18n="play"></span></button>
+          <button class="key" id="btnLaunchYoutube"><svg><use href="#i-video"/></svg><span>YouTube</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewTouchpad" class="view">
+      <div class="switch" role="group">
+        <button id="padMouse" class="on" data-i18n="mouse"></button>
+        <button id="padSwipe" data-i18n="swipes"></button>
+      </div>
+      <div class="pad" id="touchpadSurface"><i id="padGlow"></i><p id="padHint"></p></div>
+      <div class="pair">
+        <button class="key" data-key="BACK"><svg><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+        <button class="key" data-key="HOME"><svg><use href="#i-home"/></svg><span data-i18n="home"></span></button>
+      </div>
+    </section>
+
+    <section id="viewKeyboard" class="view">
+      <h1 data-i18n="textTitle"></h1>
+      <p class="lead" data-i18n="textLead"></p>
+      <textarea id="textInput" rows="3" autocomplete="off" data-i18n-ph="textPh"></textarea>
+      <button class="wide main" id="btnSendText" data-i18n="textSend"></button>
+      <button class="wide" id="btnSearchYoutube"><svg><use href="#i-video"/></svg><span data-i18n="textYt"></span></button>
+    </section>
+
+    <section id="viewSlides" class="view">
+      <div class="noslides" id="noSlides">
+        <h1 data-i18n="slTitle"></h1>
+        <p class="lead" data-i18n="slLead"></p>
+        <label class="wide main" for="pdfFileInput"><svg><use href="#i-file"/></svg><span data-i18n="slPick"></span></label>
+        <p id="uploadState" class="lead"></p>
+      </div>
+      <div class="deck hidden" id="deck">
+        <div class="deckbar"><span id="slideCounterText"></span><span id="slideTimer">00:00</span>
+          <label class="round" for="pdfFileInput" data-i18n-label="slPick"><svg><use href="#i-file"/></svg></label>
+          <button class="round" id="btnSlideClose" data-i18n-label="slClose"><svg><use href="#i-close"/></svg></button></div>
+        <div class="stage" id="laserSurface"><img id="slideNow" alt=""><i id="laserDot"></i></div>
+        <p class="lead" id="aimLead" data-i18n="slLaser"></p>
+        <div class="switch hidden" id="aimSwitch" role="group"><button class="on" id="aimFinger" data-i18n="byFinger"></button><button id="aimGyro" data-i18n="byGyro"></button></div>
+        <div class="nextrow"><div class="nextbox"><span data-i18n="slNextUp"></span><img id="slideNext" alt=""></div>
+          <div class="nextkeys"><button class="key" id="btnSlidePrev" data-i18n="slPrev"></button><button class="key" id="btnSlideBlack" data-i18n="slBlack"></button></div></div>
+        <button class="wide main next" id="btnSlideNext" data-i18n="slNext"></button>
+      </div>
+      <input type="file" id="pdfFileInput" accept="application/pdf" hidden>
+    </section>
+
+    <section id="viewPointer" class="view">
+      <h1 data-i18n="ptTitle"></h1>
+      <p class="lead" data-i18n="ptLead"></p>
+      <button class="hold" id="btnGyroHold" data-i18n="ptHold"></button>
+      <button class="wide" id="btnPointerClick" data-i18n="ptClick"></button>
+    </section>
+  </main>
+
+  <aside class="keys"><h2 data-i18n="kbTitle"></h2><dl id="kbList"></dl></aside>
+
+  <nav>
+    <button data-tab="remote" class="active"><svg><use href="#i-dpad"/></svg><span data-i18n="tabRemote"></span></button>
+    <button data-tab="touchpad"><svg><use href="#i-pad"/></svg><span data-i18n="tabPad"></span></button>
+    <button data-tab="keyboard"><svg><use href="#i-text"/></svg><span data-i18n="tabText"></span></button>
+    <button data-tab="slides"><svg><use href="#i-slides"/></svg><span data-i18n="tabSlides"></span></button>
+    <button data-tab="pointer" class="hidden"><svg><use href="#i-point"/></svg><span data-i18n="tabPointer"></span></button>
+  </nav>
+</div>
+
+<div id="pinOverlay" class="sheet hidden"><form id="pinForm">
+  <img src="icon.svg" alt="" class="mark">
+  <h1 data-i18n="pinTitle"></h1><p class="lead" data-i18n="pinLead"></p>
+  <input id="pinInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" data-i18n-label="pinTitle">
+  <p id="pinError" class="err hidden"></p>
+  <button class="wide main" data-i18n="pinGo"></button>
+</form></div>
+<script src="app.js?v=4"></script>
+</body>
+</html>

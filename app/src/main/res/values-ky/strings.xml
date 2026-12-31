@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScanRemote</string>
+    <string name="accessibility_service_label">ScanRemote</string>
+    <string name="accessibility_service_description">Телефондогу пульттун буйругу менен курсорду жылдырат, баскычтарды басат жана текст жазат. Экрандагы маалымат эч жакка жөнөтүлбөйт.</string>
+    <string name="scan_title">Телефондун камерасын кодго кармаңыз</string>
+    <string name="scan_lead">Пульт браузерде ачылат. Эч нерсе орнотуунун кереги жок.</string>
+    <string name="laptop_line">Ноутбуктан ачыңыз</string>
+    <string name="code_line">жана кодду жазыңыз</string>
+    <string name="no_network">Тармак жок. Түзмөктү Wi-Fi же кабелге туташтырыңыз.</string>
+    <string name="same_wifi">Телефон ошол эле Wi-Fi тармагында болушу керек.</string>
+    <string name="control_title">Жебелерди жана чычканды күйгүзүңүз</string>
+    <string name="control_lead">Ачылган тизмеден ScanRemote тандап, күйгүзүңүз.</string>
+    <string name="control_button">Жөндөөлөрдү ачуу</string>
+    <string name="control_manual">Бул жерден «Атайын мүмкүнчүлүктөр» бөлүмүн ачып, ScanRemote күйгүзүңүз.</string>
+    <string name="control_missing">Бул түзмөктө мындай бөлүм жок.</string>
+    <string name="control_ready">Жебелер жана чычкан күйүк</string>
+    <string name="card_title">Күйгөндө кодду көрсөтүү</string>
+    <string name="card_lead">ScanRemote башка колдонмолордун үстүнөн көрсөтүлүшүнө уруксат бериңиз.</string>
+    <string name="card_button">Уруксат берүү</string>
+    <string name="phones_title">Туташкан телефондор</string>
+    <string name="phones_none">Азырынча жок.</string>
+    <string name="phone_name">Телефон %1$s</string>
+    <string name="disconnect">Өчүрүү</string>
+    <string name="disconnect_all">Баарын өчүрүү</string>
+    <string name="check_button">Түзмөктү текшерүү</string>
+    <string name="slides_loading">Презентация ачылууда…</string>
+    <string name="service_running">Пульт иштөөгө даяр</string>
+    <string name="service_no_network">Тармакты күтүүдө</string>
+</resources>

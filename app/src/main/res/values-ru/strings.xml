@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScanRemote</string>
+    <string name="accessibility_service_label">ScanRemote</string>
+    <string name="accessibility_service_description">Двигает курсор, нажимает кнопки и вводит текст по команде с пульта на телефоне. Содержимое экрана никуда не отправляется.</string>
+    <string name="scan_title">Наведите камеру телефона на код</string>
+    <string name="scan_lead">Пульт откроется в браузере. Устанавливать ничего не нужно.</string>
+    <string name="laptop_line">С ноутбука откройте</string>
+    <string name="code_line">и введите код</string>
+    <string name="no_network">Нет сети. Подключите устройство к Wi-Fi или кабелю.</string>
+    <string name="same_wifi">Телефон должен быть в той же сети Wi-Fi.</string>
+    <string name="control_title">Включите стрелки и мышь</string>
+    <string name="control_lead">В открывшемся списке выберите ScanRemote и включите.</string>
+    <string name="control_button">Открыть настройки</string>
+    <string name="control_manual">Откройте здесь «Спец. возможности» и включите ScanRemote.</string>
+    <string name="control_missing">На этом устройстве нет такого раздела настроек.</string>
+    <string name="control_ready">Стрелки и мышь включены</string>
+    <string name="card_title">Показывать код при включении</string>
+    <string name="card_lead">Разрешите ScanRemote показ поверх других приложений.</string>
+    <string name="card_button">Разрешить</string>
+    <string name="phones_title">Подключённые телефоны</string>
+    <string name="phones_none">Пока нет ни одного.</string>
+    <string name="phone_name">Телефон %1$s</string>
+    <string name="disconnect">Отключить</string>
+    <string name="disconnect_all">Отключить все</string>
+    <string name="check_button">Проверка устройства</string>
+    <string name="slides_loading">Открываю презентацию…</string>
+    <string name="service_running">Пульт готов к работе</string>
+    <string name="service_no_network">Жду подключения к сети</string>
+</resources>
