@@ -1,10 +1,20 @@
+# ScanRemote: Android TV remote in your phone's browser
+
 <p align="center"><img src="docs/img/hero-en.png" alt="ScanRemote on a TV with a QR code and the remote open on a phone"></p>
 
 <p align="center"><a href="https://github.com/amaneclipse/scanremote/releases/latest/download/ScanRemote.apk"><img src="docs/img/download-en.png" width="360" alt="Download for Android (APK)"></a></p>
 
 <p align="center"><a href="README.ru.md">Русский</a> · <a href="https://github.com/amaneclipse/scanremote/releases">All versions</a> · <a href="https://github.com/amaneclipse/scanremote/issues">Report a problem</a></p>
 
-ScanRemote turns any phone, tablet or laptop into a remote for an Android TV, TV box, projector or tablet. Install it on the screen, scan the code, and the remote opens in the browser. No root, no account, no app on the phone.
+ScanRemote is a free, open-source app that turns any phone, tablet or laptop into a remote for an Android TV, Google TV, TV box, projector or tablet. No root, no account, no app on the phone. iPhone works too.
+
+**How it works**
+
+1. Install ScanRemote on the TV.
+2. Scan the QR code on the screen with your phone.
+3. The remote opens in the browser.
+
+**When it helps:** the TV remote is lost or broken, typing with arrows is slow, a box needs a mouse, or you are giving a presentation on a TV or projector and want slides and a laser pointer on your phone.
 
 > **Beta.** Volume, mute, Home, Back, YouTube and slides have been tried on a real TV box. Arrows, the mouse, typing and tilt are new and still need testing on different devices. [Tell us](https://github.com/amaneclipse/scanremote/issues) what works on yours.
 
@@ -38,6 +48,20 @@ On a laptop, open the address shown on the screen and enter the 6-digit code.
 - **Commands travel over your Wi-Fi without encryption.** That is fine at home. Do not use ScanRemote on public Wi-Fi in a café or hotel.
 - Accessibility access is powerful. ScanRemote uses it to press buttons, move the cursor and fill in text when you ask from your phone.
 - Tilt needs a secure page, so the phone opens a small static page ([`site/`](site)) at `scanremote-app.pages.dev`. It passes the tilt to the remote inside your phone and sends nothing to a server.
+
+## Questions
+
+**Do I need the app on my phone?** No. Only the TV or box needs it. The phone uses its browser.
+
+**Does it work with an iPhone?** Yes, in Safari. The tilt pointer may not work there.
+
+**Does it need root or internet?** No root. The remote works over local Wi-Fi without internet; only the tilt pointer page needs it.
+
+**Can it turn the TV on?** No. When the box is off, the app is off too. It can turn the screen off.
+
+**The arrows or touchpad do nothing.** Turn on ScanRemote in the TV's Accessibility settings.
+
+**Can I control a projector and show slides?** Yes, if it runs Android 7 or newer. Send a PDF from the phone.
 
 ## Build it yourself
 
