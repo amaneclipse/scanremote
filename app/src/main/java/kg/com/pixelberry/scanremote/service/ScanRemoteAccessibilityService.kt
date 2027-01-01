@@ -3,7 +3,9 @@ package kg.com.pixelberry.scanremote.service
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
@@ -61,6 +63,11 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         Log.w(TAG, "ScanRemote Accessibility Service interrupted")
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (instance == this) instance = null
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
@@ -378,13 +385,22 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
         var instance: ScanRemoteAccessibilityService? = null
             private set
 
-        fun isServiceEnabled(context: Context): Boolean {
-            val expectedService = "${context.packageName}/${ScanRemoteAccessibilityService::class.java.canonicalName}"
-            val enabledServices = Settings.Secure.getString(
+        /** What the system setting says. The service itself may still not be running. */
+        private fun isSwitchedOn(context: Context): Boolean {
+            val expected = ComponentName(context, ScanRemoteAccessibilityService::class.java)
+            return Settings.Secure.getString(
                 context.contentResolver,
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            ) ?: ""
-            return enabledServices.contains(expectedService)
+            ).orEmpty().split(':').any { ComponentName.unflattenFromString(it) == expected }
+        }
+
+        fun state(context: Context): ControlState = when {
+            instance != null -> ControlState.ON
+            isSwitchedOn(context) -> ControlState.STUCK
+            else -> ControlState.OFF
         }
     }
+
+    /** STUCK: switched on in settings, but the device has not started the service. */
+    enum class ControlState { ON, OFF, STUCK }
 }

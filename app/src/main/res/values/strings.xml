@@ -10,7 +10,9 @@
     <string name="no_network">No network. Connect this device to Wi-Fi or a cable.</string>
     <string name="same_wifi">The phone must be on the same Wi-Fi.</string>
     <string name="control_title">Turn on arrows and mouse</string>
-    <string name="control_lead">In the list that opens, choose ScanRemote and switch it on.</string>
+    <string name="control_lead">In the list that opens, choose ScanRemote and switch it on. Turn on ScanRemote itself, not its shortcut.</string>
+    <string name="control_stuck_title">ScanRemote is on but not running</string>
+    <string name="control_stuck_lead">Switch it off there and on again. If that does not help, restart the device.</string>
     <string name="control_button">Open settings</string>
     <string name="control_manual">Open Accessibility here and turn on ScanRemote.</string>
     <string name="control_missing">This device has no such settings page.</string>

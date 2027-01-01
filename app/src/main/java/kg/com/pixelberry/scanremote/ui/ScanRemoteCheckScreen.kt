@@ -60,7 +60,8 @@ fun ScanRemoteCheckScreen(
     var lastActionLog by remember { mutableStateOf("Ready for testing") }
 
     fun refreshState() {
-        isAccessibilityEnabled = ScanRemoteAccessibilityService.isServiceEnabled(context)
+        isAccessibilityEnabled = ScanRemoteAccessibilityService.state(context) ==
+                ScanRemoteAccessibilityService.ControlState.ON
         canDrawOverlays = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Settings.canDrawOverlays(context)
         } else true

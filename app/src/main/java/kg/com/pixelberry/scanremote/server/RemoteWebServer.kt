@@ -12,6 +12,7 @@ import kg.com.pixelberry.scanremote.engine.RemoteKey
 import kg.com.pixelberry.scanremote.pairing.PairingManager
 import kg.com.pixelberry.scanremote.presenter.PdfPresenter
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
+import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService.ControlState
 import kg.com.pixelberry.scanremote.ui.MainActivity
 import kg.com.pixelberry.scanremote.ui.openAccessibilitySettings
 import io.ktor.http.ContentType
@@ -36,6 +37,8 @@ import io.ktor.utils.io.jvm.javaio.toInputStream
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
@@ -207,6 +210,26 @@ class RemoteWebServer(
                         }
                         send(Frame.Text(stateMsg.toString()))
 
+                        // The switch lives in system settings, so tell the phone as soon as it changes.
+                        val controlWatcher = launch {
+                            var told: ControlState? = null
+                            var previous: ControlState? = null
+                            while (true) {
+                                val now = ScanRemoteAccessibilityService.state(context)
+                                // The system needs a moment to start the service: report only a state that lasts.
+                                val settled = now == ControlState.ON || now == previous
+                                if (isSessionAuthenticated && settled && now != told) {
+                                    told = now
+                                    send(Frame.Text(buildJsonObject {
+                                        put("t", "control")
+                                        put("state", now.name.lowercase())
+                                    }.toString()))
+                                }
+                                previous = now
+                                delay(1500)
+                            }
+                        }
+
                         try {
                             for (frame in incoming) {
                                 if (frame is Frame.Text) {
@@ -222,6 +245,7 @@ class RemoteWebServer(
                                 }
                             }
                         } finally {
+                            controlWatcher.cancel()
                             // The phone went to sleep or closed the page: do not leave its cursor on the screen.
                             if (mouseOwner === this) {
                                 mouseOwner = null
@@ -291,7 +315,6 @@ class RemoteWebServer(
                         put("ok", true)
                         put("token", newToken)
                         put("device", Build.MODEL)
-                        put("a11y", ScanRemoteAccessibilityService.instance != null)
                     }
                     session.send(Frame.Text(resp.toString()))
                 } else {
@@ -438,7 +461,8 @@ class RemoteWebServer(
         if (now - lastFailureMs < 700) return
         lastFailureMs = now
         val reason = when {
-            ScanRemoteAccessibilityService.instance == null -> "a11y_off"
+            ScanRemoteAccessibilityService.instance == null ->
+                if (ScanRemoteAccessibilityService.state(context) == ControlState.STUCK) "a11y_stuck" else "a11y_off"
             type == "text" -> "no_field"
             else -> "unsupported"
         }

@@ -10,7 +10,9 @@
     <string name="no_network">Тармак жок. Түзмөктү Wi-Fi же кабелге туташтырыңыз.</string>
     <string name="same_wifi">Телефон ошол эле Wi-Fi тармагында болушу керек.</string>
     <string name="control_title">Жебелерди жана чычканды күйгүзүңүз</string>
-    <string name="control_lead">Ачылган тизмеден ScanRemote тандап, күйгүзүңүз.</string>
+    <string name="control_lead">Ачылган тизмеден ScanRemote тандап, күйгүзүңүз. ScanRemote’дун өзүн күйгүзүңүз, тез ачуу баскычын эмес.</string>
+    <string name="control_stuck_title">ScanRemote күйүк, бирок иштебей жатат</string>
+    <string name="control_stuck_lead">Аны ошол жерден өчүрүп, кайра күйгүзүңүз. Жардам бербесе, түзмөктү кайра жүктөңүз.</string>
     <string name="control_button">Жөндөөлөрдү ачуу</string>
     <string name="control_manual">Бул жерден «Атайын мүмкүнчүлүктөр» бөлүмүн ачып, ScanRemote күйгүзүңүз.</string>
     <string name="control_missing">Бул түзмөктө мындай бөлүм жок.</string>

@@ -25,11 +25,13 @@ h1{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wra
 .power::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--hot);clip-path:inset(100% 0 0 0)}
 .power.arming::after{clip-path:inset(0);transition:clip-path .7s linear}
 .notice{grid-row:2;margin:6px 20px;padding:12px 16px;border-radius:18px;background:#3B2A25;color:#FFD9CE;font-size:15px}
-.notice .wide{margin-top:12px;min-height:52px}
+.notice .wide{margin-top:10px;min-height:44px}
+.warned .dpad{width:min(62vw,26dvh,230px)}
+.warned .cluster{gap:8px}.warned .key,.warned .rocker button{min-height:46px;height:46px}.warned .trio .key{min-height:54px;height:54px}
 main{grid-row:3;min-height:0;overflow:auto;padding:8px 20px 14px;display:grid}
 .view{display:none;min-height:0}
 .view.active{display:flex;flex-direction:column;gap:14px}
-#viewRemote.active{justify-content:space-evenly;align-items:center}
+#viewRemote.active{justify-content:safe space-evenly;align-items:center}
 /* the D-pad: one soft plate that dips towards the finger */
 .dpad{position:relative;width:min(78vw,41dvh,330px);aspect-ratio:1;border-radius:32%;background:var(--s2);box-shadow:inset 0 2px 0 #ffffff14,0 18px 40px #00000059;transition:transform .2s var(--spring);transform:perspective(700px);touch-action:none;flex:none}
 .dpad>button:not(.ok){position:absolute;inset:0;border-radius:32%;display:grid;color:var(--dim);transition:color .12s}

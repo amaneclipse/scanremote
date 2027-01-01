@@ -10,7 +10,9 @@
     <string name="no_network">Нет сети. Подключите устройство к Wi-Fi или кабелю.</string>
     <string name="same_wifi">Телефон должен быть в той же сети Wi-Fi.</string>
     <string name="control_title">Включите стрелки и мышь</string>
-    <string name="control_lead">В открывшемся списке выберите ScanRemote и включите.</string>
+    <string name="control_lead">В открывшемся списке выберите ScanRemote и включите. Включите сам ScanRemote, а не его быстрый запуск.</string>
+    <string name="control_stuck_title">ScanRemote включён, но не запустился</string>
+    <string name="control_stuck_lead">Выключите его там и включите снова. Не помогло: перезагрузите устройство.</string>
     <string name="control_button">Открыть настройки</string>
     <string name="control_manual">Откройте здесь «Спец. возможности» и включите ScanRemote.</string>
     <string name="control_missing">На этом устройстве нет такого раздела настроек.</string>

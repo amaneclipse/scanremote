@@ -54,6 +54,7 @@ import kg.com.pixelberry.scanremote.engine.EngineRouter
 import kg.com.pixelberry.scanremote.pairing.PairedDevice
 import kg.com.pixelberry.scanremote.service.RemoteService
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
+import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService.ControlState
 import kg.com.pixelberry.scanremote.ui.util.QrCodeGenerator
 import kotlinx.coroutines.delay
 
@@ -83,13 +84,13 @@ fun MainScreen(
     val pin = service?.pairingManager?.pinCodeFlow?.collectAsState()?.value
     val phones = service?.pairingManager?.pairedDevicesFlow?.collectAsState()?.value ?: emptyList()
 
-    var controlOn by remember { mutableStateOf(ScanRemoteAccessibilityService.isServiceEnabled(context)) }
+    var control by remember { mutableStateOf(ScanRemoteAccessibilityService.state(context)) }
     var cardAllowed by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
 
     LaunchedEffect(Unit) {
         // Both switches live in system settings, so look again after the person comes back.
         while (true) {
-            controlOn = ScanRemoteAccessibilityService.isServiceEnabled(context)
+            control = ScanRemoteAccessibilityService.state(context)
             cardAllowed = Settings.canDrawOverlays(context)
             delay(1000)
         }
@@ -120,7 +121,7 @@ fun MainScreen(
                     verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
                 ) {
                     Invitation(url, pin)
-                    Setup(context, controlOn, cardAllowed)
+                    Setup(context, control, cardAllowed)
                     Phones(phones, service, onOpenCheckScreen)
                 }
             }
@@ -136,7 +137,7 @@ fun MainScreen(
                 CodePlate(url, codeSide)
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Invitation(url, pin)
-                    Setup(context, controlOn, cardAllowed)
+                    Setup(context, control, cardAllowed)
                     Phones(phones, service, onOpenCheckScreen)
                 }
             }
@@ -187,9 +188,15 @@ private fun Invitation(url: String?, pin: String?) {
 }
 
 @Composable
-private fun Setup(context: Context, controlOn: Boolean, cardAllowed: Boolean) {
-    if (!controlOn) {
-        Task(R.string.control_title, R.string.control_lead, R.string.control_button, main = true) {
+private fun Setup(context: Context, control: ControlState, cardAllowed: Boolean) {
+    if (control != ControlState.ON) {
+        val stuck = control == ControlState.STUCK
+        Task(
+            if (stuck) R.string.control_stuck_title else R.string.control_title,
+            if (stuck) R.string.control_stuck_lead else R.string.control_lead,
+            R.string.control_button,
+            main = true
+        ) {
             openAccessibilitySettings(context)
         }
     } else {
