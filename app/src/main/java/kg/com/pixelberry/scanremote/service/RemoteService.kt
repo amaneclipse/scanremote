@@ -14,6 +14,7 @@ import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Binder
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
@@ -47,6 +48,7 @@ class RemoteService : Service() {
     private val binder = LocalBinder()
     private val serverStart = Mutex()
     private var cardJob: Job? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
@@ -73,6 +75,16 @@ class RemoteService : Service() {
     override fun onCreate() {
         super.onCreate()
         Log.i(TAG, "RemoteService onCreate")
+        EventLog.addStart(applicationContext)
+        // Without this some boxes let Wi-Fi doze and answer the phone late.
+        wifiLock = runCatching {
+            val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            @Suppress("DEPRECATION")
+            wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ScanRemote:link").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }.getOrNull()
 
         pairingManager = PairingManager(applicationContext)
         engineRouter = EngineRouter(applicationContext)
@@ -131,6 +143,7 @@ class RemoteService : Service() {
         super.onDestroy()
         unregisterNetworkCallback()
         unregisterDynamicScreenReceiver()
+        runCatching { wifiLock?.release() }
         serviceJob.cancel()
         // Outside the cancelled scope, or the old server would keep the port and phones would lose the TV.
         val server = webServer

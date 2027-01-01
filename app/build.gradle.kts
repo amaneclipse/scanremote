@@ -12,8 +12,8 @@ android {
         applicationId = "kg.com.pixelberry.scanremote"
         minSdk = 24
         targetSdk = 35
-        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 5
-        versionName = (findProperty("testVersionName") as String?) ?: "1.2.0"
+        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 6
+        versionName = (findProperty("testVersionName") as String?) ?: "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

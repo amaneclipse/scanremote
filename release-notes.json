@@ -1,5 +1,5 @@
 {
-  "ru": "После включения экрана в углу на 15 секунд появляется код для подключения. Программа сама подскажет, если не включено управление или заблокирован автозапуск.",
-  "en": "After the screen turns on, a card with the pairing code appears in the corner for 15 seconds. The app now tells you when control is off or autostart is blocked.",
-  "ky": "Экран күйгөндөн кийин бурчта 15 секундга туташуу коду чыгат. Башкаруу өчүк же өзү иштеп баштоого тыюу салынган болсо, программа өзү айтат."
+  "ru": "Пульт больше не теряет связь, когда приложение на экране загружается или зависло. Wi-Fi не засыпает, пока работает пульт. В «Проверке устройства» появился журнал событий.",
+  "en": "The remote no longer loses the connection while the app on the screen is loading or frozen. Wi-Fi stays awake while the remote works. Device check now shows a list of events.",
+  "ky": "Экрандагы колдонмо жүктөлүп же катып калганда пульт байланышты жоготпойт. Пульт иштеп турганда Wi-Fi уктабайт."
 }

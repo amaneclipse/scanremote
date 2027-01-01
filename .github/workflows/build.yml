@@ -1,7 +1,7 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, stability]
     paths-ignore: ['**.md', 'docs/**']
   pull_request:
 permissions:
@@ -32,10 +32,15 @@ jobs:
           ./gradlew assembleDebug -PtestVersionCode=99 -PtestVersionName=9.9
           mkdir served && cp app/build/outputs/apk/debug/app-debug.apk served/ScanRemote.apk
           python3 scripts/release_files.py 99 9.9 served && cat served/update.json
+      - name: Build the version to compare with
+        run: |
+          git fetch --depth 1 origin tag v1.2.0 && git worktree add ../before v1.2.0
+          cd ../before && chmod +x gradlew && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/compare.apk"
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websockets
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 31

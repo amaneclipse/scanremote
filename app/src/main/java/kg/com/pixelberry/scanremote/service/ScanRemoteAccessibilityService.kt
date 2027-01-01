@@ -16,7 +16,9 @@ import android.graphics.PointF
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
@@ -45,6 +47,9 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
     private var screenHeight = 1080
 
     private val hideHandler = Handler(Looper.getMainLooper())
+    // Looking for the element under the cursor can take long, so never on the main thread.
+    private val tapThread = HandlerThread("taps").apply { start() }
+    private val tapHandler = Handler(tapThread.looper)
     private val hideRunnable = Runnable {
         cursorView?.visibility = View.GONE
     }
@@ -75,6 +80,7 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        tapThread.quitSafely()
         super.onDestroy()
         removeOverlayCursor()
         if (instance == this) {
@@ -187,10 +193,11 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
         val stroke = GestureDescription.StrokeDescription(path, 0, 50)
         val callback = object : GestureResultCallback() {
             override fun onCancelled(gestureDescription: GestureDescription?) {
+                startCommand()
                 onCancelled?.invoke()
             }
         }
-        return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), callback, null)
+        return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), callback, tapHandler)
     }
 
     /** Presses the smallest clickable element under the point, without a touch gesture. */
@@ -202,13 +209,21 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
 
     private fun boundsOf(node: AccessibilityNodeInfo): Rect = Rect().also { node.getBoundsInScreen(it) }
 
+    @Volatile
+    private var deadline = 0L
+
+    /** Each command may question the app on the screen only for a short while. */
+    fun startCommand() {
+        deadline = SystemClock.uptimeMillis() + COMMAND_BUDGET_MS
+    }
+
     /** Visible elements of the active window that match, limited so a huge page cannot stall the remote. */
     private fun findNodes(match: (AccessibilityNodeInfo) -> Boolean): List<AccessibilityNodeInfo> {
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         rootInActiveWindow?.let { queue.addLast(it) }
         val found = mutableListOf<AccessibilityNodeInfo>()
         var seen = 0
-        while (queue.isNotEmpty() && seen < MAX_NODES) {
+        while (queue.isNotEmpty() && seen < MAX_NODES && SystemClock.uptimeMillis() < deadline) {
             val node = queue.removeFirst()
             seen++
             if (node.isVisibleToUser && match(node)) found.add(node)
@@ -384,6 +399,7 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
         private const val CURSOR_HIDE_DELAY_MS = 3000L
         private const val CURSOR_SIZE_PX = 64
         private const val MAX_NODES = 3000
+        private const val COMMAND_BUDGET_MS = 1_500L
 
         @Volatile
         var instance: ScanRemoteAccessibilityService? = null

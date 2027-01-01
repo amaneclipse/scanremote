@@ -44,6 +44,7 @@ import kg.com.pixelberry.scanremote.engine.EngineId
 import kg.com.pixelberry.scanremote.engine.EngineRouter
 import kg.com.pixelberry.scanremote.engine.EngineStatus
 import kg.com.pixelberry.scanremote.engine.RemoteKey
+import kg.com.pixelberry.scanremote.service.EventLog
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
 import kotlinx.coroutines.launch
 
@@ -144,6 +145,11 @@ fun ScanRemoteCheckScreen(
                 engineRouter = engineRouter,
                 onLog = { log -> lastActionLog = log }
             )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text("Events", fontWeight = FontWeight.Bold, color = Color.White)
+            EventLog.last(context, 15).reversed().forEach { Text(it, color = Color(0xFF9DB5B2)) }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -513,5 +519,5 @@ private fun generateDiagnosticReport(
 | **Engine 3 (ADB 5555)** | ${engineStatuses[EngineId.ADB_LOOPBACK] ?: "Not tested"} |
 | **Engine 4 (Intent/Volume)** | Ready |
 | **Last Action Test Log** | $lastActionLog |
-    """.trimIndent()
+    """.trimIndent() + "\n\n" + EventLog.last(context, 40).joinToString("\n")
 }

@@ -62,4 +62,23 @@ adb shell dumpsys activity activities | grep -m1 -i resumedactivity
 sleep 20; adb shell dumpsys window windows | grep -q ScanRemoteCard && echo "CARD STILL THERE" || echo "CARD GONE"
 echo "AFTER REBOOT pid=$(adb shell pidof $pkg)"
 adb forward tcp:8765 tcp:8765; echo "PAGE $(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)"
-[ "$(version)" = versionCode=99 ] && [ "$card" = yes ]
+
+# An app that does not answer must not cut the phone off
+adb root; sleep 4; adb wait-for-device
+hang() {
+  adb forward tcp:8765 tcp:8765
+  adb shell am start -W -n $pkg/.ui.MainActivity; sleep 5
+  pin=$(ui | grep -oE 'text="[0-9]{3} [0-9]{3}"' | tr -dc 0-9); sleep 12
+  adb shell am start -W -a android.settings.SETTINGS; sleep 4
+  adb shell 'kill -STOP $(pidof com.android.settings)'
+  python3 scripts/ci-hang-test.py "$1" "$pin"; code=$?
+  adb shell 'kill -CONT $(pidof com.android.settings)'; adb shell am force-stop com.android.settings
+  return $code
+}
+hang new; hang_new=$?
+if [ -f compare.apk ]; then
+  adb install -r -d compare.apk; adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS
+  adb shell am start -W -n $pkg/.ui.MainActivity; sleep 50; hang old
+  adb install -r served/ScanRemote.apk
+fi
+[ "$(version)" = versionCode=99 ] && [ "$card" = yes ] && [ "$hang_new" = 0 ]

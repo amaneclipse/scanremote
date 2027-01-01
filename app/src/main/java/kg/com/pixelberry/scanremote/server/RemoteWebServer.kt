@@ -5,12 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import kg.com.pixelberry.scanremote.engine.EngineRouter
 import kg.com.pixelberry.scanremote.engine.KeyAction
 import kg.com.pixelberry.scanremote.engine.RemoteKey
 import kg.com.pixelberry.scanremote.pairing.PairingManager
 import kg.com.pixelberry.scanremote.presenter.PdfPresenter
+import kg.com.pixelberry.scanremote.service.EventLog
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService.ControlState
 import kg.com.pixelberry.scanremote.ui.MainActivity
@@ -37,11 +39,17 @@ import io.ktor.server.websocket.webSocket
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -53,6 +61,7 @@ import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 import java.net.ServerSocket
 import java.net.URLDecoder
+import java.util.concurrent.Executors
 
 class RemoteWebServer(
     private val context: Context,
@@ -262,6 +271,7 @@ class RemoteWebServer(
                             }
                         } finally {
                             controlWatcher.cancel()
+                            if (isSessionAuthenticated) EventLog.add(context, "phone left, code ${closeReason.getCompletedOrNull()?.code}")
                             // The phone went to sleep or closed the page: do not leave its cursor on the screen.
                             if (mouseOwner === this) {
                                 mouseOwner = null
@@ -289,6 +299,8 @@ class RemoteWebServer(
                 stopMethod.invoke(instance, 500L, 1000L)
             }
             serverInstance = null
+            commandJob.cancel()
+            commandThread.close()
             Log.i(TAG, "Remote Web Server stopped")
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping server", e)
@@ -331,6 +343,7 @@ class RemoteWebServer(
                 if (newToken != null) {
                     authenticated = true
                     activeToken = newToken
+                    EventLog.add(context, "phone connected: $deviceName")
                     val resp = buildJsonObject {
                         put("t", "auth")
                         put("ok", true)
@@ -365,6 +378,81 @@ class RemoteWebServer(
                 return Pair(false, null)
             }
 
+            when (type) {
+                "move" -> queueMove(
+                    json["dx"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: 0f,
+                    json["dy"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: 0f
+                )
+                "key", "tap", "swipe", "scroll", "text", "app" ->
+                    queueCommand(session, type) { runCommand(type, json, msgId, session) }
+                else -> runCommand(type, json, msgId, session)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error processing WebSocket message", e)
+        }
+
+        return Pair(authenticated, activeToken)
+    }
+
+    /*
+     * Pressing a button may mean asking the app on the screen what it shows, and an app that is
+     * loading answers after many seconds. These commands wait in their own line, so that the
+     * connection with the phone stays alive meanwhile.
+     */
+    private val commandThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val commands = Channel<suspend () -> Unit>(32)
+    private val commandJob = CoroutineScope(commandThread).launch {
+        for (command in commands) {
+            try {
+                command()
+            } catch (e: Exception) {
+                Log.e(TAG, "Command failed", e)
+            }
+        }
+    }
+    private val moveLock = Any()
+    private var moveX = 0f
+    private var moveY = 0f
+    private var moveQueued = false
+
+    private suspend fun queueCommand(session: WebSocketServerSession, type: String, run: suspend () -> Unit) {
+        val asked = SystemClock.elapsedRealtime()
+        val accepted = commands.trySend {
+            val started = SystemClock.elapsedRealtime()
+            // A press that waited this long is no longer wanted: do not fire a burst of old ones.
+            if (started - asked > MAX_WAIT_MS) {
+                sendFailure(session, "busy")
+            } else {
+                ScanRemoteAccessibilityService.instance?.startCommand()
+                run()
+                val took = SystemClock.elapsedRealtime() - started
+                if (took > SLOW_MS) EventLog.add(context, "slow $type: $took ms")
+            }
+        }.isSuccess
+        if (!accepted) sendFailure(session, "busy")
+    }
+
+    /** Finger movement comes many times a second: add it up while an earlier step still waits. */
+    private fun queueMove(dx: Float, dy: Float) {
+        synchronized(moveLock) {
+            moveX += dx
+            moveY += dy
+            if (moveQueued) return
+            moveQueued = commands.trySend {
+                val (x, y) = synchronized(moveLock) {
+                    val step = moveX to moveY
+                    moveX = 0f
+                    moveY = 0f
+                    moveQueued = false
+                    step
+                }
+                engineRouter.movePointer(x, y)
+            }.isSuccess
+        }
+    }
+
+    private suspend fun runCommand(type: String, json: JsonObject, msgId: Int?, session: WebSocketServerSession) {
+        try {
             var success = false
 
             when (type) {
@@ -381,12 +469,6 @@ class RemoteWebServer(
                         val res = engineRouter.pressKey(key, action)
                         success = res.isSuccess
                     }
-                }
-                "move" -> {
-                    val dx = json["dx"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: 0f
-                    val dy = json["dy"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: 0f
-                    val res = engineRouter.movePointer(dx, dy)
-                    success = res.isSuccess
                 }
                 "tap" -> {
                     val res = engineRouter.tap()
@@ -480,10 +562,8 @@ class RemoteWebServer(
                 session.send(Frame.Text(ack.toString()))
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error processing WebSocket message", e)
+            Log.e(TAG, "Error running command $type", e)
         }
-
-        return Pair(authenticated, activeToken)
     }
 
     /** Tells the phone why nothing happened, but not for every message of a movement. */
@@ -497,10 +577,16 @@ class RemoteWebServer(
             type == "text" -> "no_field"
             else -> "unsupported"
         }
-        session.send(Frame.Text(buildJsonObject {
-            put("t", "fail")
-            put("reason", reason)
-        }.toString()))
+        sendFailure(session, reason)
+    }
+
+    private suspend fun sendFailure(session: WebSocketServerSession, reason: String) {
+        runCatching {
+            session.send(Frame.Text(buildJsonObject {
+                put("t", "fail")
+                put("reason", reason)
+            }.toString()))
+        }
     }
 
     private fun isFree(port: Int): Boolean = try {
@@ -526,5 +612,10 @@ class RemoteWebServer(
     companion object {
         private const val TAG = "RemoteWebServer"
         const val DEFAULT_PORT = 8765
+        private const val MAX_WAIT_MS = 2_500L
+        private const val SLOW_MS = 1_500L
     }
 }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun <T> Deferred<T>.getCompletedOrNull(): T? = if (isCompleted && !isCancelled) getCompleted() else null
