@@ -63,7 +63,7 @@ When you open ScanRemote on the TV, it checks this page for a new version and of
 
 **Can it turn the TV on?** No. When the box is off, the app is off too. It can turn the screen off.
 
-**The arrows or touchpad do nothing.** Turn on ScanRemote in the TV's Accessibility settings.
+**The arrows do nothing, accessibility shows "Off", or the app does not start with the box.** See [When something does not work](docs/troubleshooting.md). It also covers boxes such as TX68 that block background apps.
 
 **Can I control a projector and show slides?** Yes, if it runs Android 7 or newer. Send a PDF from the phone.
 
