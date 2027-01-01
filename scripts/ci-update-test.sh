@@ -42,9 +42,20 @@ adb shell dumpsys activity services $pkg | grep -E "ServiceRecord|isForeground" 
 adb shell am start -W -n $pkg/.ui.MainActivity; sleep 6; shot 4-new
 ui | grep -oE ' text="[^"]+"'
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Updater|UpdateReceiver|RemoteService|RemoteWebServer" | tail -40
-# Autostart after a real restart
+# Turn control on the way the system settings do, then restart
+adb shell settings put secure enabled_accessibility_services $pkg/$pkg.service.ScanRemoteAccessibilityService
+adb shell settings put secure accessibility_enabled 1
+sleep 5; echo "WITH CONTROL"; ui | grep -oE ' text="[^"]+"' | head -4
+adb shell input keyevent 3
 adb reboot; adb wait-for-device; timeout 150 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
-sleep 45
+card=no
+for i in $(seq 1 30); do
+  if adb shell dumpsys window windows | grep -q ScanRemoteCard; then card=yes; shot 5-card; break; fi
+  sleep 2
+done
+echo "CARD AFTER REBOOT $card"
+adb shell dumpsys activity activities | grep -m1 -i resumedactivity
+sleep 20; adb shell dumpsys window windows | grep -q ScanRemoteCard && echo "CARD STILL THERE" || echo "CARD GONE"
 echo "AFTER REBOOT pid=$(adb shell pidof $pkg)"
 adb forward tcp:8765 tcp:8765; echo "PAGE $(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)"
-[ "$(version)" = versionCode=99 ]
+[ "$(version)" = versionCode=99 ] && [ "$card" = yes ]

@@ -7,9 +7,9 @@ import android.content.Intent
 import android.util.Log
 import kg.com.pixelberry.scanremote.data.SettingsManager
 import kg.com.pixelberry.scanremote.data.StartupMode
+import kg.com.pixelberry.scanremote.service.Autostart
 import kg.com.pixelberry.scanremote.service.RemoteService
 import kg.com.pixelberry.scanremote.ui.MainActivity
-import kg.com.pixelberry.scanremote.ui.overlay.OverlayCardWindow
 
 class BootAndScreenReceiver : BroadcastReceiver() {
 
@@ -19,31 +19,18 @@ class BootAndScreenReceiver : BroadcastReceiver() {
 
         if (action == Intent.ACTION_BOOT_COMPLETED ||
             action == "android.intent.action.QUICKBOOT_POWERON" ||
-            action == Intent.ACTION_SCREEN_ON ||
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
+            if (action != Intent.ACTION_MY_PACKAGE_REPLACED) Autostart.onAutomaticStart(context)
+            // The service itself shows the card with the code when the network is ready.
             RemoteService.startService(context)
 
-            val settingsManager = SettingsManager(context)
-            val mode = settingsManager.getStartupMode()
-
-            when (mode) {
-                StartupMode.CARD -> {
-                    val service = RemoteService.instance
-                    val url = service?.serverUrlFlow?.value
-                    val pin = service?.pairingManager?.currentPinCode
-                    if (url != null) {
-                        OverlayCardWindow.showCard(context, url, pin)
-                    }
-                }
-                StartupMode.FULL_SCREEN -> {
-                    val mainIntent = Intent(context, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    }
-                    context.startActivity(mainIntent)
-                }
-                StartupMode.DONT_SHOW -> {
-                    // Do nothing, server runs silently
+            if (SettingsManager(context).getStartupMode() == StartupMode.FULL_SCREEN) {
+                runCatching {
+                    context.startActivity(
+                        Intent(context, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    )
                 }
             }
         }

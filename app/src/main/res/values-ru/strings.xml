@@ -17,9 +17,6 @@
     <string name="control_manual">Откройте здесь «Спец. возможности» и включите ScanRemote.</string>
     <string name="control_missing">На этом устройстве нет такого раздела настроек.</string>
     <string name="control_ready">Стрелки и мышь включены</string>
-    <string name="card_title">Показывать код при включении</string>
-    <string name="card_lead">Разрешите ScanRemote показ поверх других приложений.</string>
-    <string name="card_button">Разрешить</string>
     <string name="phones_title">Подключённые телефоны</string>
     <string name="phones_none">Пока нет ни одного.</string>
     <string name="phone_name">Телефон %1$s</string>
@@ -43,4 +40,8 @@
     <string name="update_retry">Попробовать снова</string>
     <string name="update_browser">Скачать в браузере</string>
     <string name="update_no_browser">На этом устройстве нет браузера.</string>
+    <string name="setup_control_title">Сначала включите управление</string>
+    <string name="setup_control_lead">Без этого телефон не сможет управлять экраном, а ScanRemote не запустится вместе с приставкой. Откройте настройки, выберите ScanRemote и включите саму службу, а не её быстрый запуск.</string>
+    <string name="setup_autostart_title">Разрешите автозапуск</string>
+    <string name="setup_autostart_lead">После прошлой перезагрузки ScanRemote не запустился сам. Разрешите ему запуск и работу в фоне. На некоторых приставках этот раздел называется «Автозапуск» или «Диспетчер запуска».</string>
 </resources>

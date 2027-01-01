@@ -17,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import kg.com.pixelberry.scanremote.data.SettingsManager
+import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
 import kg.com.pixelberry.scanremote.R
 import kg.com.pixelberry.scanremote.ui.util.QrCodeGenerator
 import androidx.core.content.res.ResourcesCompat
@@ -37,18 +38,23 @@ object OverlayCardWindow {
     ) {
         if (serverUrl.isNullOrEmpty()) return
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
-            Log.w(TAG, "Cannot show overlay card: SYSTEM_ALERT_WINDOW permission not granted")
+        // The accessibility service may draw over other apps without one more permission.
+        val service = ScanRemoteAccessibilityService.instance
+        if (service == null && !Settings.canDrawOverlays(context)) {
+            Log.w(TAG, "Cannot show the card: neither accessibility nor overlay permission is on")
             return
         }
+        val owner: Context = service ?: context
 
         handler.post {
             try {
                 dismissCard()
 
-                windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                windowManager = owner.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
-                val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val layoutType = if (service != null) {
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 } else {
                     @Suppress("DEPRECATION")
@@ -64,16 +70,17 @@ object OverlayCardWindow {
                     cardHeightPx,
                     layoutType,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT
                 ).apply {
+                    title = "ScanRemoteCard"
                     gravity = Gravity.BOTTOM or Gravity.END
                     x = (24 * density).toInt()
                     y = (24 * density).toInt()
                 }
 
-                val view = createCardView(context, serverUrl, pinCode)
+                val view = createCardView(owner, serverUrl, pinCode)
                 cardView = view
                 windowManager?.addView(view, params)
 

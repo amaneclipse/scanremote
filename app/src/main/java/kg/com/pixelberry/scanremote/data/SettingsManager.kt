@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 enum class StartupMode {
-    CARD,         // Default: Small card in corner for 8s
+    CARD,         // Default: Small card with the code in the corner
     FULL_SCREEN,  // Open main full screen app
     DONT_SHOW     // Server runs silently in background
 }
@@ -37,6 +37,6 @@ class SettingsManager(context: Context) {
     companion object {
         private const val PREFS_NAME = "scanremote_settings"
         private const val KEY_STARTUP_MODE = "startup_mode"
-        const val DEFAULT_CARD_DURATION_MS = 8000L
+        const val DEFAULT_CARD_DURATION_MS = 15_000L
     }
 }

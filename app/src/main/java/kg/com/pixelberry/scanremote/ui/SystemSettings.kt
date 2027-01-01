@@ -4,6 +4,7 @@ package kg.com.pixelberry.scanremote.ui
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -38,5 +39,18 @@ private fun start(context: Context, intent: Intent): Boolean {
     } catch (e: Exception) {
         Log.w("SystemSettings", "Cannot open $intent", e)
         false
+    }
+}
+
+/** Boxes have no common autostart page: try the usual ones, then the page of the app itself. */
+fun openAutostartSettings(context: Context) {
+    val pages = listOf(
+        Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        Intent().setClassName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)),
+        Intent(Settings.ACTION_SETTINGS)
+    )
+    if (pages.none { start(context, it) }) {
+        Toast.makeText(context, R.string.control_missing, Toast.LENGTH_LONG).show()
     }
 }

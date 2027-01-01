@@ -1,5 +1,5 @@
 {
-  "ru": "Программа сама находит новые версии и обновляется. Пульт быстрее возвращает связь после перезагрузки экрана.",
-  "en": "ScanRemote now finds new versions and updates itself. The remote reconnects faster after the screen restarts.",
-  "ky": "Программа жаңы версияларды өзү таап, жаңыланат. Экран кайра жүктөлгөндөн кийин пульт тезирээк туташат."
+  "ru": "После включения экрана в углу на 15 секунд появляется код для подключения. Программа сама подскажет, если не включено управление или заблокирован автозапуск.",
+  "en": "After the screen turns on, a card with the pairing code appears in the corner for 15 seconds. The app now tells you when control is off or autostart is blocked.",
+  "ky": "Экран күйгөндөн кийин бурчта 15 секундга туташуу коду чыгат. Башкаруу өчүк же өзү иштеп баштоого тыюу салынган болсо, программа өзү айтат."
 }

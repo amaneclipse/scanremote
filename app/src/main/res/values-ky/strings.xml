@@ -17,9 +17,6 @@
     <string name="control_manual">Бул жерден «Атайын мүмкүнчүлүктөр» бөлүмүн ачып, ScanRemote күйгүзүңүз.</string>
     <string name="control_missing">Бул түзмөктө мындай бөлүм жок.</string>
     <string name="control_ready">Жебелер жана чычкан күйүк</string>
-    <string name="card_title">Күйгөндө кодду көрсөтүү</string>
-    <string name="card_lead">ScanRemote башка колдонмолордун үстүнөн көрсөтүлүшүнө уруксат бериңиз.</string>
-    <string name="card_button">Уруксат берүү</string>
     <string name="phones_title">Туташкан телефондор</string>
     <string name="phones_none">Азырынча жок.</string>
     <string name="phone_name">Телефон %1$s</string>
@@ -43,4 +40,8 @@
     <string name="update_retry">Кайра аракет кылуу</string>
     <string name="update_browser">Браузерден жүктөө</string>
     <string name="update_no_browser">Бул түзмөктө браузер жок.</string>
+    <string name="setup_control_title">Адегенде башкарууну күйгүзүңүз</string>
+    <string name="setup_control_lead">Ансыз телефон экранды башкара албайт жана ScanRemote түзмөк менен кошо иштебейт. Жөндөөлөрдү ачып, ScanRemote тандап, тез ачуу баскычын эмес, кызматтын өзүн күйгүзүңүз.</string>
+    <string name="setup_autostart_title">Өзү иштеп баштоого уруксат бериңиз</string>
+    <string name="setup_autostart_lead">Акыркы кайра жүктөөдөн кийин ScanRemote өзү иштеген жок. Ага иштеп баштоого жана фондо иштөөгө уруксат бериңиз. Айрым түзмөктөрдө бул бөлүм «Автозапуск» деп аталат.</string>
 </resources>

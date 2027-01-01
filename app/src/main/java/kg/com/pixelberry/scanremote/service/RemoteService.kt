@@ -16,6 +16,7 @@ import android.net.Network
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import kg.com.pixelberry.scanremote.R
@@ -30,6 +31,7 @@ import kg.com.pixelberry.scanremote.ui.overlay.OverlayCardWindow
 import kg.com.pixelberry.scanremote.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,7 @@ class RemoteService : Service() {
 
     private val binder = LocalBinder()
     private val serverStart = Mutex()
+    private var cardJob: Job? = null
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
@@ -85,18 +88,9 @@ class RemoteService : Service() {
         serviceScope.launch {
             if (ensureServer()) {
                 updateServerUrl()
-
-                // Show startup overlay card if configured
-                val settingsManager = SettingsManager(applicationContext)
-                if (settingsManager.getStartupMode() == StartupMode.CARD) {
-                    val url = _serverUrlFlow.value
-                    val pin = pairingManager.currentPinCode
-                    if (url != null) {
-                        OverlayCardWindow.showCard(applicationContext, url, pin)
-                    }
-                }
             }
         }
+        showCodeCard()
 
         serviceScope.launch {
             while (isActive) {
@@ -142,6 +136,28 @@ class RemoteService : Service() {
     /** Right after power-on the first attempt can fail, so the service keeps trying. */
     private suspend fun ensureServer(): Boolean = serverStart.withLock {
         webServer.isRunning || webServer.start()
+    }
+
+    /**
+     * A small card with the code after power-on or waking up, never the whole app. Wi-Fi and the
+     * accessibility service appear some seconds after the start, so wait for them.
+     */
+    private fun showCodeCard() {
+        if (SettingsManager(applicationContext).getStartupMode() != StartupMode.CARD) return
+        cardJob?.cancel()
+        cardJob = serviceScope.launch {
+            repeat(180) {
+                if (MainActivity.onScreen) return@launch
+                updateServerUrl()
+                val url = _serverUrlFlow.value
+                val canDraw = ScanRemoteAccessibilityService.instance != null || Settings.canDrawOverlays(applicationContext)
+                if (url != null && canDraw) {
+                    OverlayCardWindow.showCard(applicationContext, url, pairingManager.currentPinCode)
+                    return@launch
+                }
+                delay(1_000L)
+            }
+        }
     }
 
     fun updateServerUrl() {
@@ -240,16 +256,7 @@ class RemoteService : Service() {
             dynamicScreenReceiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) {
                     if (intent.action == Intent.ACTION_SCREEN_ON) {
-                        val settingsManager = SettingsManager(context)
-                        if (settingsManager.getStartupMode() == StartupMode.CARD) {
-                            val service = instance
-                            service?.updateServerUrl()
-                            val url = service?._serverUrlFlow?.value
-                            val pin = service?.pairingManager?.currentPinCode
-                            if (url != null) {
-                                OverlayCardWindow.showCard(context, url, pin)
-                            }
-                        }
+                        showCodeCard()
                     }
                 }
             }

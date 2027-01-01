@@ -17,9 +17,6 @@
     <string name="control_manual">Open Accessibility here and turn on ScanRemote.</string>
     <string name="control_missing">This device has no such settings page.</string>
     <string name="control_ready">Arrows and mouse are on</string>
-    <string name="card_title">Show the code when the screen turns on</string>
-    <string name="card_lead">Allow ScanRemote to display over other apps.</string>
-    <string name="card_button">Allow</string>
     <string name="phones_title">Connected phones</string>
     <string name="phones_none">No phones yet.</string>
     <string name="phone_name">Phone %1$s</string>
@@ -43,4 +40,8 @@
     <string name="update_retry">Try again</string>
     <string name="update_browser">Download in browser</string>
     <string name="update_no_browser">There is no browser on this device.</string>
+    <string name="setup_control_title">Turn on control first</string>
+    <string name="setup_control_lead">Without it the phone cannot move around the screen, and ScanRemote cannot start with the device. Open the settings, choose ScanRemote and switch on the service itself, not its shortcut.</string>
+    <string name="setup_autostart_title">Allow autostart</string>
+    <string name="setup_autostart_lead">After the last restart ScanRemote did not start by itself. In the settings that open, allow it to start and work in the background. On some boxes this is called Autostart or Startup manager.</string>
 </resources>

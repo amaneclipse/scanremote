@@ -2,10 +2,6 @@
 package kg.com.pixelberry.scanremote.ui
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -85,13 +81,11 @@ fun MainScreen(
     val phones = service?.pairingManager?.pairedDevicesFlow?.collectAsState()?.value ?: emptyList()
 
     var control by remember { mutableStateOf(ScanRemoteAccessibilityService.state(context)) }
-    var cardAllowed by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
 
     LaunchedEffect(Unit) {
-        // Both switches live in system settings, so look again after the person comes back.
+        // The switch lives in system settings, so look again after the person comes back.
         while (true) {
             control = ScanRemoteAccessibilityService.state(context)
-            cardAllowed = Settings.canDrawOverlays(context)
             delay(1000)
         }
     }
@@ -121,7 +115,7 @@ fun MainScreen(
                     verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
                 ) {
                     Invitation(url, pin)
-                    Setup(context, control, cardAllowed)
+                    Setup(context, control)
                     Phones(phones, service, onOpenCheckScreen)
                 }
             }
@@ -137,7 +131,7 @@ fun MainScreen(
                 CodePlate(url, codeSide)
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Invitation(url, pin)
-                    Setup(context, control, cardAllowed)
+                    Setup(context, control)
                     Phones(phones, service, onOpenCheckScreen)
                 }
             }
@@ -188,7 +182,7 @@ private fun Invitation(url: String?, pin: String?) {
 }
 
 @Composable
-private fun Setup(context: Context, control: ControlState, cardAllowed: Boolean) {
+private fun Setup(context: Context, control: ControlState) {
     if (control != ControlState.ON) {
         val stuck = control == ControlState.STUCK
         Task(
@@ -205,19 +199,6 @@ private fun Setup(context: Context, control: ControlState, cardAllowed: Boolean)
             Spacer(Modifier.width(10.dp))
             Label(stringResource(R.string.control_ready), 16.sp, Ink, FontWeight.SemiBold)
         }
-        if (!cardAllowed) {
-            Task(R.string.card_title, R.string.card_lead, R.string.card_button, main = false) {
-                open(context, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName)))
-            }
-        }
-    }
-}
-
-private fun open(context: Context, intent: Intent) {
-    try {
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (e: Exception) {
-        Toast.makeText(context, R.string.control_missing, Toast.LENGTH_LONG).show()
     }
 }
 

@@ -24,6 +24,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import kg.com.pixelberry.scanremote.ui.MainActivity
 import kotlin.math.abs
 
 class ScanRemoteAccessibilityService : AccessibilityService() {
@@ -52,6 +53,7 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         // Some boxes block autostart after power-on, but the system itself always starts this service.
+        if (!MainActivity.onScreen) Autostart.onAutomaticStart(applicationContext)
         RemoteService.startService(applicationContext)
         Log.i(TAG, "ScanRemote Accessibility Service connected")
         updateScreenDimensions()
