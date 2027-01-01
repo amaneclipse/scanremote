@@ -20,6 +20,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Has no effect unless the owner grants it with adb, see ControlSwitch -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <!-- Updating ScanRemote itself; Android still checks the signature -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
@@ -35,6 +39,7 @@
             <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
         </intent>
         <package android:name="com.android.tv.settings" />
+        <package android:name="com.android.settings" />
     </queries>
 
     <application

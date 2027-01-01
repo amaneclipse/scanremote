@@ -44,4 +44,5 @@
     <string name="setup_control_lead">Without it the phone cannot move around the screen, and ScanRemote cannot start with the device. Open the settings, choose ScanRemote and switch on the service itself, not its shortcut.</string>
     <string name="setup_autostart_title">Allow autostart</string>
     <string name="setup_autostart_lead">After the last restart ScanRemote did not start by itself. In the settings that open, allow it to start and work in the background. On some boxes this is called Autostart or Startup manager.</string>
+    <string name="control_not_opened">This device does not open its settings from here. Open Settings with the remote: Accessibility, then ScanRemote.</string>
 </resources>

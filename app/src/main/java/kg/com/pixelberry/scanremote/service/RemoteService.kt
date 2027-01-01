@@ -92,6 +92,15 @@ class RemoteService : Service() {
         }
         showCodeCard()
 
+        serviceScope.launch(Dispatchers.IO) {
+            while (isActive) {
+                // Give the system time to start the service by itself before helping.
+                delay(8_000L)
+                ControlSwitch.turnOnIfAllowed(applicationContext)
+                delay(30_000L)
+            }
+        }
+
         serviceScope.launch {
             while (isActive) {
                 delay(5_000L)

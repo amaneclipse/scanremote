@@ -42,10 +42,14 @@ adb shell dumpsys activity services $pkg | grep -E "ServiceRecord|isForeground" 
 adb shell am start -W -n $pkg/.ui.MainActivity; sleep 6; shot 4-new
 ui | grep -oE ' text="[^"]+"'
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Updater|UpdateReceiver|RemoteService|RemoteWebServer" | tail -40
-# Turn control on the way the system settings do, then restart
-adb shell settings put secure enabled_accessibility_services $pkg/$pkg.service.ScanRemoteAccessibilityService
-adb shell settings put secure accessibility_enabled 1
-sleep 5; echo "WITH CONTROL"; ui | grep -oE ' text="[^"]+"' | head -4
+# "Open settings" must really bring another page to the front
+tap_text 'open settings'; sleep 6
+echo "SETTINGS $(adb shell dumpsys activity activities | grep -m1 -i resumedactivity)"
+adb shell am start -W -n $pkg/.ui.MainActivity
+# Let the app switch its own control on, as the owner can allow over adb, then restart
+adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS
+sleep 50; echo "SWITCH $(adb shell settings get secure enabled_accessibility_services)"
+echo "WITH CONTROL"; ui | grep -oE ' text="[^"]+"' | head -4
 adb shell input keyevent 3
 adb reboot; adb wait-for-device; timeout 150 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
 card=no

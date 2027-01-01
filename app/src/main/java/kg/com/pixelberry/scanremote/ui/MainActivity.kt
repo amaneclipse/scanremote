@@ -85,6 +85,16 @@ class MainActivity : ComponentActivity() {
         Updater.onAppOpened(this)
     }
 
+    override fun onResume() {
+        super.onResume()
+        inFront = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        inFront = false
+    }
+
     override fun onStop() {
         super.onStop()
         onScreen = false
@@ -93,6 +103,10 @@ class MainActivity : ComponentActivity() {
     companion object {
         @Volatile
         var onScreen = false
+            private set
+
+        @Volatile
+        var inFront = false
             private set
     }
 
