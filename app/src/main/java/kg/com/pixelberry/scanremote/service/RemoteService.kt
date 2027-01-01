@@ -35,10 +35,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class RemoteService : Service() {
 
     private val binder = LocalBinder()
+    private val serverStart = Mutex()
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
@@ -78,8 +82,7 @@ class RemoteService : Service() {
         startAsForeground()
 
         serviceScope.launch {
-            val started = webServer.start()
-            if (started) {
+            if (ensureServer()) {
                 updateServerUrl()
 
                 // Show startup overlay card if configured
@@ -97,6 +100,7 @@ class RemoteService : Service() {
         serviceScope.launch {
             while (isActive) {
                 delay(5_000L)
+                ensureServer()
                 updateServerUrl()
             }
         }
@@ -114,15 +118,20 @@ class RemoteService : Service() {
         super.onDestroy()
         unregisterNetworkCallback()
         unregisterDynamicScreenReceiver()
-        serviceScope.launch {
-            webServer.stop()
-        }
         serviceJob.cancel()
+        // Outside the cancelled scope, or the old server would keep the port and phones would lose the TV.
+        val server = webServer
+        Thread { runBlocking { server.stop() } }.start()
         if (instance == this) {
             instance = null
             _serviceFlow.value = null
         }
         Log.i(TAG, "RemoteService onDestroy")
+    }
+
+    /** Right after power-on the first attempt can fail, so the service keeps trying. */
+    private suspend fun ensureServer(): Boolean = serverStart.withLock {
+        webServer.isRunning || webServer.start()
     }
 
     fun updateServerUrl() {
@@ -263,10 +272,14 @@ class RemoteService : Service() {
 
         fun startService(context: Context) {
             val intent = Intent(context, RemoteService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "The system refused to start the remote", e)
             }
         }
     }

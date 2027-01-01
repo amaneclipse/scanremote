@@ -18,6 +18,7 @@ class BootAndScreenReceiver : BroadcastReceiver() {
         Log.i(TAG, "Received broadcast action: $action")
 
         if (action == Intent.ACTION_BOOT_COMPLETED ||
+            action == "android.intent.action.QUICKBOOT_POWERON" ||
             action == Intent.ACTION_SCREEN_ON ||
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {

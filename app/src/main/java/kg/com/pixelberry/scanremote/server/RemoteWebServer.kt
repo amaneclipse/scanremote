@@ -64,6 +64,7 @@ class RemoteWebServer(
     private var lastFailureMs = 0L
     @Volatile
     private var mouseOwner: Any? = null
+    val isRunning: Boolean get() = serverInstance != null
     var boundPort: Int = DEFAULT_PORT
         private set
 
@@ -299,6 +300,11 @@ class RemoteWebServer(
             val type = json["t"]?.jsonPrimitive?.content ?: return Pair(authenticated, activeToken)
             val msgId = json["id"]?.jsonPrimitive?.intOrNull
 
+            if (type == "ping") {
+                session.send(Frame.Text("{\"t\":\"pong\"}"))
+                return Pair(authenticated, activeToken)
+            }
+
             if (type == "auth") {
                 val token = json["token"]?.jsonPrimitive?.content
                 val key = json["key"]?.jsonPrimitive?.content
@@ -472,16 +478,22 @@ class RemoteWebServer(
         }.toString()))
     }
 
+    private fun isFree(port: Int): Boolean = try {
+        ServerSocket(port).use { true }
+    } catch (e: Exception) {
+        false
+    }
+
     private fun findAvailablePort(startPort: Int): Int {
+        // Phones remember the address with its port, so wait for the usual one before taking another.
+        repeat(10) {
+            if (isFree(startPort)) return startPort
+            Thread.sleep(300)
+        }
         var port = startPort
         while (port < startPort + 10) {
-            try {
-                ServerSocket(port).use {
-                    return port
-                }
-            } catch (e: Exception) {
-                port++
-            }
+            if (isFree(port)) return port
+            port++
         }
         return startPort
     }

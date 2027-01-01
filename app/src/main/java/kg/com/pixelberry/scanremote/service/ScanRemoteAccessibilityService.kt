@@ -51,6 +51,8 @@ class ScanRemoteAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // Some boxes block autostart after power-on, but the system itself always starts this service.
+        RemoteService.startService(applicationContext)
         Log.i(TAG, "ScanRemote Accessibility Service connected")
         updateScreenDimensions()
         cursorX = screenWidth / 2f
