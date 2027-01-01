@@ -33,7 +33,7 @@ powershell -ExecutionPolicy Bypass -File allow-on-allwinner.ps1 -Ip BOX_ADDRESS
 
 Restart the box afterwards. To undo, run the same command with `-Undo`.
 
-> This changes a system file, so do it only on your own box and at your own risk. Found on a TX68 with Android 12; the fix is still being tested. Please [tell us](https://github.com/amaneclipse/scanremote/issues) whether it worked on yours.
+> This changes a system file, so do it only on your own box and at your own risk. Confirmed on a TX68 with Android 12 (firmware of August 2023): after a restart the service starts by itself. Please [tell us](https://github.com/amaneclipse/scanremote/issues) whether it worked on yours.
 
 ## Accessibility switches off after every restart
 
