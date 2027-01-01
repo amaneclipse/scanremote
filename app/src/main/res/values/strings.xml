@@ -41,4 +41,6 @@
     <string name="update_failed">Check the internet connection and try again.</string>
     <string name="update_wrong_key">This copy is signed with a different key. Remove ScanRemote once and install it from GitHub, then updates will work.</string>
     <string name="update_retry">Try again</string>
+    <string name="update_browser">Download in browser</string>
+    <string name="update_no_browser">There is no browser on this device.</string>
 </resources>

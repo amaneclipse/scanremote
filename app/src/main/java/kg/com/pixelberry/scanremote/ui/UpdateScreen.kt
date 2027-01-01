@@ -1,6 +1,10 @@
 // ScanRemote. Copyright (c) 2026 Aman Musaliev. MIT License.
 package kg.com.pixelberry.scanremote.ui
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -80,14 +84,29 @@ fun UpdateScreen(state: Updater.State) {
                     }
                     Step.FAILED -> {
                         ScreenButton(stringResource(R.string.update_retry), true) { Updater.start(context) }
+                        ScreenButton(stringResource(R.string.update_browser), false) { openDownload(context) }
                         ScreenButton(stringResource(R.string.update_later), false) { Updater.later() }
                     }
-                    Step.WRONG_KEY, Step.INSTALLING ->
+                    Step.WRONG_KEY -> {
+                        ScreenButton(stringResource(R.string.update_browser), true) { openDownload(context) }
+                        ScreenButton(stringResource(R.string.update_later), false) { Updater.later() }
+                    }
+                    Step.INSTALLING ->
                         ScreenButton(stringResource(R.string.update_later), false) { Updater.later() }
                     else -> {}
                 }
             }
         }
+    }
+}
+
+/** The spare way: the browser downloads the APK and Android offers to install it. */
+private fun openDownload(context: Context) {
+    val link = Uri.parse(context.getString(R.string.update_base) + "/ScanRemote.apk")
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, link).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        Toast.makeText(context, R.string.update_no_browser, Toast.LENGTH_LONG).show()
     }
 }
 

@@ -41,4 +41,6 @@
     <string name="update_failed">Интернетти текшерип, кайра аракет кылыңыз.</string>
     <string name="update_wrong_key">Бул көчүрмөгө башка ачкыч коюлган. ScanRemote программасын бир жолу өчүрүп, GitHub’дан орнотуңуз, андан кийин жаңылоолор иштейт.</string>
     <string name="update_retry">Кайра аракет кылуу</string>
+    <string name="update_browser">Браузерден жүктөө</string>
+    <string name="update_no_browser">Бул түзмөктө браузер жок.</string>
 </resources>

@@ -41,4 +41,6 @@
     <string name="update_failed">Проверьте интернет и попробуйте ещё раз.</string>
     <string name="update_wrong_key">Эта копия подписана другим ключом. Один раз удалите ScanRemote и установите его с GitHub, дальше обновления заработают.</string>
     <string name="update_retry">Попробовать снова</string>
+    <string name="update_browser">Скачать в браузере</string>
+    <string name="update_no_browser">На этом устройстве нет браузера.</string>
 </resources>

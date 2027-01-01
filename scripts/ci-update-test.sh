@@ -20,7 +20,10 @@ P
 )
   [ -n "$xy" ] && adb shell input tap $xy
 }
-(cd served && python3 -m http.server 8900 >/dev/null 2>&1 &)
+python3 -m http.server --directory served 8900 >/dev/null 2>&1 &
+server=$!
+# Left running, it would keep the whole job from finishing.
+trap 'kill $server' EXIT
 adb shell settings put global window_animation_scale 0
 adb install -r old.apk
 adb shell appops set $pkg REQUEST_INSTALL_PACKAGES allow
