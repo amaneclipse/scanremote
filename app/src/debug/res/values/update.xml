@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Test builds are signed with another key and cannot take real releases. -->
+    <string name="update_base" translatable="false">http://localhost:8900</string>
+</resources>

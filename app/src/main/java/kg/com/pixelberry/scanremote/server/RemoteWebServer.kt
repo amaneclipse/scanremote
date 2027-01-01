@@ -15,6 +15,7 @@ import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService
 import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService.ControlState
 import kg.com.pixelberry.scanremote.ui.MainActivity
 import kg.com.pixelberry.scanremote.ui.openAccessibilitySettings
+import kg.com.pixelberry.scanremote.update.Updater
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCallPipeline
@@ -215,6 +216,7 @@ class RemoteWebServer(
                         val controlWatcher = launch {
                             var told: ControlState? = null
                             var previous: ControlState? = null
+                            var toldUpdate: String? = null
                             while (true) {
                                 val now = ScanRemoteAccessibilityService.state(context)
                                 // The system needs a moment to start the service: report only a state that lasts.
@@ -227,6 +229,19 @@ class RemoteWebServer(
                                     }.toString()))
                                 }
                                 previous = now
+
+                                val update = Updater.state.value
+                                val offer = "${update.step} ${update.percent / 10} ${update.info?.versionCode}"
+                                if (isSessionAuthenticated && offer != toldUpdate && (update.info != null || toldUpdate != null)) {
+                                    toldUpdate = offer
+                                    send(Frame.Text(buildJsonObject {
+                                        put("t", "update")
+                                        put("step", update.step.name.lowercase())
+                                        put("percent", update.percent)
+                                        put("from", Updater.currentVersionName(context))
+                                        put("to", update.info?.versionName.orEmpty())
+                                    }.toString()))
+                                }
                                 delay(1500)
                             }
                         }
@@ -383,6 +398,16 @@ class RemoteWebServer(
                     val ms = json["ms"]?.jsonPrimitive?.intOrNull ?: 300
                     val res = engineRouter.dragFromCursor(dx, dy, ms.coerceIn(100, 3000).toLong())
                     success = res.isSuccess
+                }
+                "update" -> {
+                    // The system asks for confirmation on the screen, so bring the app to the front first.
+                    runCatching {
+                        context.startActivity(
+                            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                    Updater.start(context)
+                    success = true
                 }
                 "setup" -> {
                     withContext(Dispatchers.Main) { openAccessibilitySettings(context) }

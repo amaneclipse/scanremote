@@ -58,14 +58,14 @@ import kg.com.pixelberry.scanremote.service.ScanRemoteAccessibilityService.Contr
 import kg.com.pixelberry.scanremote.ui.util.QrCodeGenerator
 import kotlinx.coroutines.delay
 
-private val Background = Color(0xFF0E1A1C)
-private val Surface1 = Color(0xFF172A2D)
-private val Surface2 = Color(0xFF223C40)
-private val Ink = Color(0xFFE9F1EE)
-private val Dim = Color(0xFF9DB5B2)
-private val Hot = Color(0xFFFF8E72)
-private val OnHot = Color(0xFF2B0F08)
-private val Good = Color(0xFF8FD6A9)
+internal val Background = Color(0xFF0E1A1C)
+internal val Surface1 = Color(0xFF172A2D)
+internal val Surface2 = Color(0xFF223C40)
+internal val Ink = Color(0xFFE9F1EE)
+internal val Dim = Color(0xFF9DB5B2)
+internal val Hot = Color(0xFFFF8E72)
+internal val OnHot = Color(0xFF2B0F08)
+internal val Good = Color(0xFF8FD6A9)
 
 val Onest = FontFamily(
     Font(R.font.onest_regular, FontWeight.Normal),
@@ -265,7 +265,7 @@ private fun Phones(phones: List<PairedDevice>, service: RemoteService?, onCheck:
 }
 
 @Composable
-private fun ScreenButton(text: String, main: Boolean, onClick: () -> Unit) {
+internal fun ScreenButton(text: String, main: Boolean, onClick: () -> Unit) {
     NavButton(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -280,7 +280,7 @@ private fun ScreenButton(text: String, main: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Label(
+internal fun Label(
     text: String,
     size: TextUnit,
     color: Color,

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs in the CI emulator: installs the old build, lets the app update itself, checks the result.
+set -x
+pkg=kg.com.pixelberry.scanremote
+mkdir -p shots
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
+version() { adb shell dumpsys package $pkg | grep -m1 -oE 'versionCode=[0-9]+'; }
+tap_text() {
+  ui > ui.xml
+  xy=$(python3 - "$1" <<'P'
+import re, sys
+s = open('ui.xml', encoding='utf-8').read()
+for n in re.findall(r'<node [^>]*>', s):
+    t = re.search(r' text="([^"]*)"', n)
+    if t and re.fullmatch(sys.argv[1], t.group(1), re.I):
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        print((a + c) // 2, (b + d) // 2); break
+P
+)
+  [ -n "$xy" ] && adb shell input tap $xy
+}
+(cd served && python3 -m http.server 8900 >/dev/null 2>&1 &)
+adb shell settings put global window_animation_scale 0
+adb install -r old.apk
+adb shell appops set $pkg REQUEST_INSTALL_PACKAGES allow
+adb reverse tcp:8900 tcp:8900
+adb logcat -c
+adb shell am start -W -n $pkg/.ui.MainActivity
+sleep 12; shot 1-offer
+ui | grep -oE ' text="[^"]+"'
+adb shell input keyevent 20; adb shell input keyevent 23
+sleep 3; shot 2-progress
+for i in 1 2 3 4 5 6; do sleep 4; [ "$(version)" = versionCode=99 ] && break; tap_text 'update|install'; done
+shot 3-after
+sleep 8
+echo "RESULT $(version)"
+adb shell dumpsys activity services $pkg | grep -E "ServiceRecord|isForeground" | head
+adb shell am start -W -n $pkg/.ui.MainActivity; sleep 6; shot 4-new
+ui | grep -oE ' text="[^"]+"'
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Updater|UpdateReceiver|RemoteService|RemoteWebServer" | tail -40
+# Autostart after a real restart
+adb reboot; adb wait-for-device; timeout 150 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+sleep 45
+echo "AFTER REBOOT pid=$(adb shell pidof $pkg)"
+adb forward tcp:8765 tcp:8765; echo "PAGE $(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)"
+[ "$(version)" = versionCode=99 ]

@@ -12,14 +12,26 @@ android {
         applicationId = "kg.com.pixelberry.scanremote"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 4
+        versionName = (findProperty("testVersionName") as String?) ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The release key lives only in GitHub secrets and in the owner's backup, never in this repository.
+    val releaseKey = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (releaseKey != null) create("release") {
+            storeFile = file(releaseKey)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "scanremote"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

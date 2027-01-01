@@ -29,4 +29,16 @@
     <string name="slides_loading">Открываю презентацию…</string>
     <string name="service_running">Пульт готов к работе</string>
     <string name="service_no_network">Жду подключения к сети</string>
+    <string name="update_title">Есть новая версия</string>
+    <string name="update_versions">Сейчас %1$s, новая %2$s</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_skip">Пропустить эту версию</string>
+    <string name="update_downloading">Загружаю обновление</string>
+    <string name="update_installing">Устанавливаю</string>
+    <string name="update_confirm">Если экран спросит, подтвердите установку. Программа закроется, а пульт подключится снова примерно через минуту.</string>
+    <string name="update_failed_title">Обновление не установилось</string>
+    <string name="update_failed">Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="update_wrong_key">Эта копия подписана другим ключом. Один раз удалите ScanRemote и установите его с GitHub, дальше обновления заработают.</string>
+    <string name="update_retry">Попробовать снова</string>
 </resources>

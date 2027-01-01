@@ -29,4 +29,16 @@
     <string name="slides_loading">Презентация ачылууда…</string>
     <string name="service_running">Пульт иштөөгө даяр</string>
     <string name="service_no_network">Тармакты күтүүдө</string>
+    <string name="update_title">Жаңы версия чыкты</string>
+    <string name="update_versions">Азыр %1$s, жаңысы %2$s</string>
+    <string name="update_now">Жаңылоо</string>
+    <string name="update_later">Кийин</string>
+    <string name="update_skip">Бул версияны өткөрүп жиберүү</string>
+    <string name="update_downloading">Жаңылоо жүктөлүүдө</string>
+    <string name="update_installing">Орнотулууда</string>
+    <string name="update_confirm">Экран сураса, орнотууну ырастаңыз. Программа жабылат, пульт бир мүнөттөй убакыттан кийин кайра туташат.</string>
+    <string name="update_failed_title">Жаңылоо орнотулган жок</string>
+    <string name="update_failed">Интернетти текшерип, кайра аракет кылыңыз.</string>
+    <string name="update_wrong_key">Бул көчүрмөгө башка ачкыч коюлган. ScanRemote программасын бир жолу өчүрүп, GitHub’дан орнотуңуз, андан кийин жаңылоолор иштейт.</string>
+    <string name="update_retry">Кайра аракет кылуу</string>
 </resources>

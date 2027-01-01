@@ -44,10 +44,14 @@ On a laptop, open the address shown on the screen and enter the 6-digit code.
 ## Safety
 
 - Only paired devices can send commands. The code in the QR works once and expires; the 6-digit code changes after repeated wrong tries. You can disconnect any phone on the TV screen.
-- The app answers only devices on your local network. There are no accounts, ads or analytics.
+- The app answers only devices on your local network. There are no accounts, ads or analytics. To find updates, it only reads a small file from this GitHub page.
 - **Commands travel over your Wi-Fi without encryption.** That is fine at home. Do not use ScanRemote on public Wi-Fi in a café or hotel.
 - Accessibility access is powerful. ScanRemote uses it to press buttons, move the cursor and fill in text when you ask from your phone.
 - Tilt needs a secure page, so the phone opens a small static page ([`site/`](site)) at `scanremote-app.pages.dev`. It passes the tilt to the remote inside your phone and sends nothing to a server.
+
+## Updates
+
+When you open ScanRemote on the TV, it checks this page for a new version and offers **Update**, **Later** or **Skip this version**. You can also start the update from your phone. Android accepts only updates signed with the same key.
 
 ## Questions
 
@@ -55,7 +59,7 @@ On a laptop, open the address shown on the screen and enter the 6-digit code.
 
 **Does it work with an iPhone?** Yes, in Safari. The tilt pointer may not work there.
 
-**Does it need root or internet?** No root. The remote works over local Wi-Fi without internet; only the tilt pointer page needs it.
+**Does it need root or internet?** No root. The remote works over local Wi-Fi without internet; only the tilt pointer page and updates need it.
 
 **Can it turn the TV on?** No. When the box is off, the app is off too. It can turn the screen off.
 

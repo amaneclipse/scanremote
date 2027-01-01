@@ -27,6 +27,7 @@ import kg.com.pixelberry.scanremote.server.NetworkUtils
 import kg.com.pixelberry.scanremote.server.RemoteWebServer
 import kg.com.pixelberry.scanremote.ui.MainActivity
 import kg.com.pixelberry.scanremote.ui.overlay.OverlayCardWindow
+import kg.com.pixelberry.scanremote.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -102,6 +103,15 @@ class RemoteService : Service() {
                 delay(5_000L)
                 ensureServer()
                 updateServerUrl()
+            }
+        }
+
+        serviceScope.launch {
+            // Lets a connected phone offer the update even when nobody opens the app on the TV.
+            delay(60_000L)
+            while (isActive) {
+                Updater.check(applicationContext)
+                delay(6 * 60 * 60_000L)
             }
         }
 

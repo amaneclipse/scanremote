@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kg.com.pixelberry.scanremote.engine.EngineRouter
 import kg.com.pixelberry.scanremote.service.RemoteService
+import kg.com.pixelberry.scanremote.update.Updater
 
 class MainActivity : ComponentActivity() {
 
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
             var currentScreen by remember { mutableStateOf(Screen.MAIN) }
             val service = RemoteService.serviceFlow.collectAsState().value
             val pdfPresenter = service?.webServer?.pdfPresenter
+            val update by Updater.state.collectAsState()
             val presenterState by (pdfPresenter?.stateFlow?.collectAsState() ?: remember { mutableStateOf(null) })
 
             if (pdfPresenter != null && presenterState?.isLoaded == true) {
@@ -37,6 +39,8 @@ class MainActivity : ComponentActivity() {
                     pdfPresenter = pdfPresenter,
                     onClosePresentation = { pdfPresenter.closeCurrentPdf() }
                 )
+            } else if (update.step != Updater.Step.NONE && !update.hidden) {
+                UpdateScreen(update)
             } else {
                 when (currentScreen) {
                     Screen.MAIN -> {
@@ -54,6 +58,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Updater.onAppOpened(this)
     }
 
     /** The ordinary TV remote: slides while a show is on, buttons on the screen otherwise. */

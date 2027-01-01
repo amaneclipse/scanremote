@@ -29,4 +29,16 @@
     <string name="slides_loading">Opening the presentation…</string>
     <string name="service_running">Remote is ready</string>
     <string name="service_no_network">Waiting for a network</string>
+    <string name="update_title">New version available</string>
+    <string name="update_versions">You have %1$s, the new one is %2$s</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_downloading">Downloading the update</string>
+    <string name="update_installing">Installing</string>
+    <string name="update_confirm">If the screen asks, confirm the installation. The app will close, and the remote reconnects in about a minute.</string>
+    <string name="update_failed_title">The update did not install</string>
+    <string name="update_failed">Check the internet connection and try again.</string>
+    <string name="update_wrong_key">This copy is signed with a different key. Remove ScanRemote once and install it from GitHub, then updates will work.</string>
+    <string name="update_retry">Try again</string>
 </resources>
